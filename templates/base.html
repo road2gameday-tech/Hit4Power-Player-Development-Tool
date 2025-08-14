@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title or "Hit4Power" }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<header class="app-header">
+  <div class="header-left">
+    <a href="{{ url_for('home') }}" class="brand">
+      <img src="{{ url_for('static', path='img/logo.png') }}" alt="Hit4Power" class="logo">
+    </a>
+  </div>
+  <nav class="header-nav">
+    {% if session.get('role') == 'instructor' %}
+      <a href="{{ url_for('instructor_clients') }}" class="nav-link">Clients</a>
+      <a href="{{ url_for('my_clients') }}" class="nav-link">
+        My Clients
+        {% if my_count is not none %}<span class="badge">{{ my_count }}</span>{% endif %}
+      </a>
+      <a href="{{ url_for('drills') }}" class="nav-link">Drills</a>
+    {% endif %}
+    <button id="themeToggle" class="btn btn-ghost small">Theme</button>
+    {% if session.get('role') %}
+      <a href="{{ url_for('logout') }}" class="btn btn-danger small">Logout</a>
+    {% endif %}
+  </nav>
+</header>
+
+<main class="container">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for cat, msg in messages %}
+        <div class="alert {{ 'success' if cat=='success' else 'error' }}">{{ msg|safe }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="app-footer">
+  <div class="footer-links">
+    <a href="https://www.instagram.com/hit4.power/" target="_blank" class="btn btn-danger link">Instagram</a>
+    <a href="https://www.hit4power.com/" target="_blank" class="btn btn-danger link">Website</a>
+  </div>
+  <div class="cpy">© {{ now().year }} Hit4Power</div>
+</footer>
+
+<script src="{{ url_for('static', path='js/app.js') }}"></script>
+</body>
+</html>

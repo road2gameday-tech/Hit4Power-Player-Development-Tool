@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="page-title">Drill Library</h1>
+
+<section class="grid two">
+  <div class="card">
+    <h2>Add Drill (URL)</h2>
+    <form method="post" action="{{ url_for('add_drill_url') }}">
+      <label>Title
+        <input type="text" name="title" required>
+      </label>
+      <label>Video URL
+        <input type="url" name="video_url" required placeholder="https://...">
+      </label>
+      <label>Description
+        <textarea name="description"></textarea>
+      </label>
+      <button class="btn btn-danger">Add</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Upload Drill File</h2>
+    <form method="post" action="{{ url_for('add_drill_file') }}" enctype="multipart/form-data">
+      <label>Title
+        <input type="text" name="title" required>
+      </label>
+      <label>Video File
+        <input type="file" name="file" accept="video/*" required>
+      </label>
+      <label>Description
+        <textarea name="description"></textarea>
+      </label>
+      <button class="btn btn-danger">Upload</button>
+    </form>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Library</h2>
+  <ul class="list">
+    {% for d in drills %}
+      <li class="list-row">
+        <span class="player-link">{{ d.title }}</span>
+        <span class="muted">{{ d.description }}</span>
+        <span class="grow"></span>
+        {% if d.video_url %}
+          <a class="btn small" target="_blank" href="{{ d.video_url }}">Open</a>
+        {% elif d.file_path %}
+          <a class="btn small" target="_blank" href="{{ url_for('static', path=d.file_path.replace('static/','')) }}">Open</a>
+        {% endif %}
+      </li>
+    {% else %}
+      <li class="muted">No drills yet. Add one above.</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

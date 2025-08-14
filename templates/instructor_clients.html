@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="page-title">Clients</h1>
+
+<div class="tabs">
+  <a href="{{ url_for('instructor_clients') }}" class="tab active">All</a>
+  <a href="{{ url_for('my_clients') }}" class="tab">
+    My Clients <span class="badge">{{ my_count }}</span>
+  </a>
+</div>
+
+<section class="card">
+  <h2>Create Player</h2>
+  <form method="post" action="{{ url_for('create_player') }}" enctype="multipart/form-data" class="grid three">
+    <label>First name
+      <input type="text" name="first_name" required>
+    </label>
+    <label>Last name
+      <input type="text" name="last_name" required>
+    </label>
+    <label>Age group
+      <select name="age_group" required>
+        {% for g in age_groups %}<option value="{{ g }}">{{ g }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Email
+      <input type="email" name="email">
+    </label>
+    <label>Phone
+      <input type="text" name="phone">
+    </label>
+    <label>Photo
+      <input type="file" name="photo" accept="image/*">
+    </label>
+    <div class="col-span-3">
+      <button class="btn btn-danger">Create Player</button>
+      <p class="hint">On success, a green banner shows the player’s <strong>login code</strong>.</p>
+    </div>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Bulk Import CSV</h2>
+  <form method="post" action="{{ url_for('bulk_import') }}" enctype="multipart/form-data">
+    <input type="file" name="csv_file" accept=".csv" required>
+    <button class="btn btn-danger">Upload</button>
+    <p class="hint">Columns: first_name,last_name,email,phone,age_group</p>
+  </form>
+</section>
+
+<section class="grid two">
+  {% for group, items in grouped.items() %}
+  <div class="card">
+    <div class="group-title">{{ group }}</div>
+    {% if not items %}
+      <div class="muted">No players in this group yet.</div>
+    {% else %}
+      <ul class="list">
+        {% for p in items %}
+        <li class="list-row">
+          <button class="star {{ 'on' if p.starred else '' }}" data-player="{{ p.id }}"
+                  aria-label="Toggle favorite" title="Add to My Clients">★</button>
+          <a class="player-link" href="{{ url_for('instructor_player', player_id=p.id) }}">{{ p.name }}</a>
+          <span class="grow"></span>
+          <span class="pill">Sessions: {{ p.sessions }}</span>
+          <a class="btn small" href="{{ url_for('instructor_player', player_id=p.id) }}">Manage</a>
+        </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+  {% endfor %}
+</section>
+
+{% endblock %}

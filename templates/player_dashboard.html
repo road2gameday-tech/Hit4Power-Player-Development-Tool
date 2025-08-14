@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="player-header card">
+  <img src="{{ player_photo }}" class="avatar">
+  <div>
+    <h1>{{ player.first_name }} {{ player.last_name }}</h1>
+    <div class="muted">Latest Metrics</div>
+  </div>
+</div>
+
+<section class="card">
+  <div class="metrics-grid">
+    <div><div class="metric-label">Exit Velocity</div><div class="metric-value">{{ latest.exit_velocity or 0 }} <span class="unit">MPH</span></div></div>
+    <div><div class="metric-label">Spin Rate</div><div class="metric-value">{{ latest.spin_rate or 0 }} <span class="unit">rpm</span></div></div>
+    <div><div class="metric-label">Launch Angle</div><div class="metric-value">{{ latest.launch_angle or 0 }} <span class="unit">°</span></div></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Exit Velocity (last 20)</h2>
+  <canvas id="evChart" height="160"></canvas>
+</section>
+
+<section class="card">
+  <h2>Assigned Drills</h2>
+  <ul class="list">
+    {% for a in assignments %}
+      <li class="list-row">
+        <span class="player-link">{{ a.drill.title }}</span>
+        {% if a.drill.video_url %}
+          <a class="btn small" href="{{ a.drill.video_url }}" target="_blank">Watch</a>
+        {% elif a.drill.file_path %}
+          <a class="btn small" href="{{ url_for('static', path=a.drill.file_path.replace('static/','')) }}" target="_blank">Watch</a>
+        {% endif %}
+      </li>
+    {% else %}
+      <li class="muted">No drills assigned yet.</li>
+    {% endfor %}
+  </ul>
+</section>
+
+{% if notes %}
+<section class="card">
+  <h2>Coach Notes</h2>
+  <div class="notes">
+    {% for n in notes %}
+      <div class="note">
+        <div class="note-meta">{{ n.created_at.strftime('%b %d, %Y %I:%M %p') }}</div>
+        <div>{{ n.content }}</div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<script>
+  const evData = {{ ev_data|tojson }};
+  const ctx = document.getElementById('evChart');
+  if (ctx && evData.labels.length) {
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: evData.labels,
+        datasets: [{
+          label: 'Exit Velocity (MPH)',
+          data: evData.values,
+          borderWidth: 2,
+          tension: 0.3,
+          pointRadius: 2,
+          borderColor: '#ef4444',
+          backgroundColor: 'rgba(239,68,68,0.15)',
+          fill: true
+        }]
+      },
+      options: {
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { ticks: { color: getComputedStyle(document.documentElement).getPropertyValue('--muted') } },
+          y: { ticks: { color: getComputedStyle(document.documentElement).getPropertyValue('--muted') } }
+        }
+      }
+    });
+  }
+</script>
+{% endblock %}

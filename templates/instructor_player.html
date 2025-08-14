@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block content %}
+<a href="{{ url_for('instructor_clients') }}" class="btn small">&larr; Back to Clients</a>
+<div class="player-header card">
+  <img src="{{ player_photo }}" class="avatar">
+  <div>
+    <h1>{{ player.full_name() }}</h1>
+    <div class="muted">Age group: {{ player.age_group }} • Sessions: {{ sessions }}</div>
+  </div>
+</div>
+
+<section class="grid two">
+  <div class="card">
+    <h2>Update Metrics</h2>
+    <form method="post" action="{{ url_for('update_metrics', player_id=player.id) }}" class="grid three">
+      <label>Exit Velocity (MPH)
+        <input type="number" name="exit_velocity" step="0.1" required>
+      </label>
+      <label>Spin Rate (rpm)
+        <input type="number" name="spin_rate" step="1" required>
+      </label>
+      <label>Launch Angle (°)
+        <input type="number" name="launch_angle" step="0.1" required>
+      </label>
+      <div class="col-span-3">
+        <button class="btn btn-danger">Save Metrics</button>
+      </div>
+    </form>
+
+    <h3 class="mt">Exit Velocity (last 20)</h3>
+    <canvas id="evChart" height="200"></canvas>
+  </div>
+
+  <div class="card">
+    <h2>Coach Notes <span class="muted">Private to instructors unless shared</span></h2>
+    <form method="post" action="{{ url_for('add_note', player_id=player.id) }}">
+      <textarea name="content" placeholder="e.g., Focus on hip rotation; tee drill 3x/week"></textarea>
+      <div class="inline-controls">
+        <label class="checkbox"><input type="checkbox" name="share" value="1"> <span>Share with player</span></label>
+        <label class="checkbox"><input type="checkbox" name="text" value="1"> <span>Text player now</span></label>
+      </div>
+      <button class="btn btn-danger">Save Note</button>
+    </form>
+    <div class="notes">
+      {% if not notes %}
+        <div class="muted">No notes yet.</div>
+      {% else %}
+        {% for n in notes %}
+          <div class="note">
+            <div class="note-meta">{{ n.created_at.strftime('%b %d, %Y %I:%M %p') }}
+              {% if n.shared_with_player %}<span class="pill danger">Shared</span>{% endif %}
+            </div>
+            <div>{{ n.content }}</div>
+          </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Assign Drill</h2>
+  <form method="post" action="{{ url_for('assign_drill', player_id=player.id) }}" class="grid three">
+    <label>Drill
+      <select name="drill_id" required>
+        {% for d in drills %}<option value="{{ d.id }}">{{ d.title }}</option>{% endfor %}
+      </select>
+    </label>
+    <div class="col-span-2">
+      <button class="btn btn-danger">Send to player</button>
+    </div>
+  </form>
+
+  <h3 class="mt">Assigned Drills</h3>
+  <ul class="list">
+    {% for a in assignments %}
+    <li class="list-row">
+      <span class="player-link">{{ a.drill.title }}</span>
+      <span class="muted">assigned {{ a.assigned_at.strftime('%b %d, %Y') }}</span>
+    </li>
+    {% else %}
+    <li class="muted">No drills assigned yet.</li>
+    {% endfor %}
+  </ul>
+</section>
+
+<script>
+  const evData = {{ ev_data|tojson }};
+  const ctx = document.getElementById('evChart');
+  if (ctx && evData.labels.length) {
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: evData.labels,
+        datasets: [{
+          label: 'Exit Velocity (MPH)',
+          data: evData.values,
+          borderWidth: 2,
+          tension: 0.3,
+          pointRadius: 2,
+          borderColor: '#ef4444',
+          backgroundColor: 'rgba(239,68,68,0.15)',
+          fill: true
+        }]
+      },
+      options: {
+        maintainAspectRatio: false,
+        plugins: { legend: { labels: { color: getComputedStyle(document.documentElement).getPropertyValue('--text') } } },
+        scales: {
+          x: { ticks: { color: getComputedStyle(document.documentElement).getPropertyValue('--muted') } },
+          y: { ticks: { color: getComputedStyle(document.documentElement).getPropertyValue('--muted') } }
+        }
+      }
+    });
+  }
+</script>
+{% endblock %}
